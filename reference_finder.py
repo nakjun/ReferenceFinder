@@ -28,7 +28,7 @@ CROSSREF_WORKS_URL = "https://api.crossref.org/works"
 OPENALEX_WORKS_URL = "https://api.openalex.org/works"
 DOI_BIBTEX_URL = "https://doi.org/{doi}"
 DEFAULT_TARGET_FILE = "target_list.md"
-DEFAULT_OUTPUT_DIR = "."
+DEFAULT_OUTPUT_DIR_PREFIX = "search_result"
 DEFAULT_USER_AGENT = "reference-bot/1.0 (mailto:your-email@example.com)"
 ALLOWED_CROSSREF_TYPES = {"journal-article", "proceedings-article"}
 CATEGORY_OUTPUTS = {
@@ -89,6 +89,20 @@ def normalize_name(value: str) -> str:
     }
     words = [word for word in value.split() if word not in stopwords]
     return " ".join(words)
+
+
+def safe_path_part(value: str, max_length: int = 80) -> str:
+    value = normalize_space(value)
+    value = re.sub(r'[<>:"/\\|?*\x00-\x1f]+', "_", value)
+    value = re.sub(r"\s+", "_", value)
+    value = re.sub(r"_+", "_", value).strip("._ ")
+    if not value:
+        return "query"
+    return value[:max_length].rstrip("._ ")
+
+
+def default_output_dir(query: str) -> str:
+    return f"{DEFAULT_OUTPUT_DIR_PREFIX}_{safe_path_part(query)}"
 
 
 def similarity(left: str, right: str) -> float:
@@ -495,8 +509,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--targets", default=DEFAULT_TARGET_FILE, help="Markdown file containing target venues.")
     parser.add_argument(
         "--output-dir",
-        default=DEFAULT_OUTPUT_DIR,
-        help="Directory for search_result_bible.md, search_result_recent.md, and search_result_sota.md.",
+        help="Output directory. Default: ./search_result_{query}",
     )
     parser.add_argument("--rows", type=int, default=20, help="Crossref candidates to inspect per venue.")
     parser.add_argument("--per-venue", type=int, default=5, help="Maximum accepted papers per venue.")
@@ -510,6 +523,8 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if not args.output_dir:
+        args.output_dir = default_output_dir(args.query)
     try:
         venues = read_target_venues(args.targets)
         papers = find_papers(args)
