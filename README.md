@@ -29,7 +29,7 @@ search_result_machine_learning/
 
 폴더 안에는 아래 3개 파일이 저장됩니다.
 
-- `search_result_bible.md`: 2020년 이전 논문
+- `search_result_bible.md`: 2020년 이전이면서 citation 500 이상인 bible급 논문
 - `search_result_recent.md`: 2020년부터 2023년까지의 비교적 최신 논문
 - `search_result_sota.md`: 2024년 이후 SOTA 후보 논문
 
@@ -101,6 +101,7 @@ python reference_finder.py "vision transformer" --rows 50
 - Crossref type이 `journal-article` 또는 `proceedings-article`이어야 합니다.
 - 논문의 venue명이 `target_list.md`의 저널/컨퍼런스명과 충분히 일치해야 합니다.
 - Crossref 또는 OpenAlex에서 확인한 citation 수가 `--min-citations` 이상이어야 합니다.
+- `search_result_bible.md`에 들어가는 2020년 이전 논문은 citation 500 이상이어야 합니다.
 - 출판 연도가 확인되어야 카테고리 파일에 포함됩니다.
 
 ## 파일 설명

@@ -31,6 +31,7 @@ DEFAULT_TARGET_FILE = "target_list.md"
 DEFAULT_OUTPUT_DIR_PREFIX = "search_result"
 DEFAULT_USER_AGENT = "reference-bot/1.0 (mailto:your-email@example.com)"
 ALLOWED_CROSSREF_TYPES = {"journal-article", "proceedings-article"}
+BIBLE_MIN_CITATIONS = 500
 CATEGORY_OUTPUTS = {
     "bible": ("search_result_bible.md", "Pre-2020 Bible Papers"),
     "recent": ("search_result_recent.md", "2020-2023 Recent Papers"),
@@ -367,7 +368,7 @@ def categorize_papers(papers: Iterable[Paper]) -> dict[str, list[Paper]]:
     for paper in papers:
         if paper.year is None:
             continue
-        if paper.year < 2020:
+        if paper.year < 2020 and paper.citation_count >= BIBLE_MIN_CITATIONS:
             categorized["bible"].append(paper)
         elif paper.year < 2024:
             categorized["recent"].append(paper)
